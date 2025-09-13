@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora de Interjornada</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #121212;
+      color: #fff;
+    }
+
+    body.light-mode {
+      background-color: #f0f0f0;
+      color: #000;
+    }
+
+    .container {
+      background-color: #1e1e1e;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+
+    body.light-mode .container {
+      background-color: #ffffff;
+      color: #000;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #3399ff;
+    }
+
+    input[type="datetime-local"] {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background-color: #007bff;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .alerta {
+      background-color: #ffdddd;
+      border-left: 6px solid #f44336;
+      color: #a80000;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 5px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .tema {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+      font-size: 0.95rem;
+    }
+
+    .tema span {
+      margin-right: 8px;
+    }
+
+    .tema a {
+      color: #3399ff;
+      cursor: pointer;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .descricao {
+      font-size: 0.85rem;
+      color: #ccc;
+      margin-top: 20px;
+      text-align: justify;
+    }
+
+    body.light-mode .descricao {
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculadora de Interjornada</h2>
+
+    <label for="fim">Término do 1º dia de trabalho:</label>
+    <input type="datetime-local" id="fim" value="2025-09-13T00:20"/>
+
+    <label for="inicio">Início do 2º dia de trabalho:</label>
+    <input type="datetime-local" id="inicio" value="2025-09-13T11:00"/>
+
+    <button onclick="calcular()">Calcular Descanso</button>
+
+    <div id="resultado"></div>
+
+    <div class="tema">
+      <span>🌞</span><a onclick="alternarTema()">Alternar Tema</a>
+    </div>
+
+    <div class="descricao">
+      A interjornada é o intervalo mínimo de 11 horas consecutivas entre o fim de uma jornada de trabalho e o início da seguinte, previsto no Artigo 66 da CLT (Consolidação das Leis do Trabalho) no Brasil. Esse período de descanso é essencial para a saúde, segurança e bem-estar do trabalhador, prevenindo acidentes e exaustão.
+    </div>
+  </div>
+
+  <script>
+    function calcular() {
+      const fim = new Date(document.getElementById('fim').value);
+      const inicio = new Date(document.getElementById('inicio').value);
+      const resultado = document.getElementById('resultado');
+
+      const diffMs = inicio - fim;
+
+      if (diffMs < 0) {
+        resultado.innerHTML = `<div class="alerta">Erro: o início do 2º dia de trabalho é anterior ao término do 1º.</div>`;
+        return;
+      }
+
+      const diffHoras = Math.floor(diffMs / (1000 * 60 * 60));
+      const diffMin = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+      if (diffHoras < 11 || (diffHoras === 11 && diffMin < 0)) {
+        resultado.innerHTML = `
+          <div class="alerta">
+            ⚠️ <strong>ATENÇÃO:</strong> O intervalo de descanso foi de <strong>${diffHoras} horas e ${diffMin} minutos</strong>, inferior ao mínimo legal de 11 horas.
+          </div>`;
+      } else {
+        resultado.innerHTML = `
+          <div style="background-color: #ddffdd; border-left: 6px solid #4CAF50; color: #007700; padding: 15px; margin: 20px 0; border-radius: 5px;">
+            ✅ O intervalo de descanso foi de <strong>${diffHoras} horas e ${diffMin} minutos</strong>. Está dentro do limite legal.
+          </div>`;
+      }
+    }
+
+    function alternarTema() {
+      document.body.classList.toggle("light-mode");
+    }
+  </script>
+</body>
+</html>
